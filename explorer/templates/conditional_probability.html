@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-10 px-6">
+
+    <!-- Main Title -->
+    <h2 class="text-4xl font-extrabold text-gray-900 mb-8 text-center">Probabilité Conditionnelle</h2>
+
+    <!-- Informative Guide Section -->
+    <div class="mb-8 p-6 bg-indigo-50 rounded-lg shadow-lg">
+        <h3 class="text-2xl font-semibold text-gray-800 mb-4">
+            <i class="fas fa-info-circle mr-3 text-indigo-600"></i> Guide pour la probabilité conditionnelle
+        </h3>
+        <p class="text-lg text-gray-700 mb-4">
+            Cette page vous permet de calculer la probabilité conditionnelle. Vous devez sélectionner les événements et leurs valeurs respectives. Voici les étapes à suivre :
+        </p>
+
+        <ul class="list-inside pl-6 space-y-3">
+            <li class="flex items-center mb-2">
+                <i class="fas fa-columns mr-3 text-indigo-600"></i>
+                <strong>Étape 1 :</strong> Sélectionnez la colonne correspondant à l'élément A.
+            </li>
+            <li class="flex items-center mb-2">
+                <i class="fas fa-keyboard mr-3 text-indigo-600"></i>
+                <strong>Étape 2 :</strong> Entrez la valeur de l'événement A.
+            </li>
+            <li class="flex items-center mb-2">
+                <i class="fas fa-columns mr-3 text-indigo-600"></i>
+                <strong>Étape 3 :</strong> Sélectionnez la colonne correspondant à l'élément B.
+            </li>
+            <li class="flex items-center mb-2">
+                <i class="fas fa-keyboard mr-3 text-indigo-600"></i>
+                <strong>Étape 4 :</strong> Entrez la valeur de l'événement B.
+            </li>
+            <li class="flex items-center mb-2">
+                <i class="fas fa-calculator mr-3 text-indigo-600"></i>
+                <strong>Étape 5 :</strong> Cliquez sur "Calculer" pour obtenir la probabilité conditionnelle.
+            </li>
+        </ul>
+    </div>
+
+    <!-- Conditional Probability Form -->
+    <form method="POST" class="bg-white p-8 rounded-lg shadow-xl border border-gray-200">
+        {% csrf_token %}
+
+        <!-- Event A Column Selection -->
+        <div class="mb-6">
+            <label for="event_a" class="flex items-center text-lg font-medium text-gray-700 mb-2">
+                <i class="fas fa-columns mr-3 text-indigo-600"></i> <!-- Column Icon -->
+                Colonne de l'événement A :
+            </label>
+            <select id="event_a" name="event_a" class="form-select block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-600" required>
+                {% for col in columns %}
+                    <option value="{{ col }}">{{ col }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Value for A -->
+        <div class="mb-6">
+            <label for="value_a" class="flex items-center text-lg font-medium text-gray-700 mb-2">
+                <i class="fas fa-keyboard mr-3 text-indigo-600"></i> <!-- Keyboard Icon -->
+                Valeur pour A :
+            </label>
+            <input type="text" id="value_a" name="value_a" class="form-control block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-600" placeholder="Valeur pour A" required>
+        </div>
+
+        <!-- Event B Column Selection -->
+        <div class="mb-6">
+            <label for="event_b" class="flex items-center text-lg font-medium text-gray-700 mb-2">
+                <i class="fas fa-columns mr-3 text-indigo-600"></i> <!-- Column Icon -->
+                Colonne de l'événement B :
+            </label>
+            <select id="event_b" name="event_b" class="form-select block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-600" required>
+                {% for col in columns %}
+                    <option value="{{ col }}">{{ col }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Value for B -->
+        <div class="mb-6">
+            <label for="value_b" class="flex items-center text-lg font-medium text-gray-700 mb-2">
+                <i class="fas fa-keyboard mr-3 text-indigo-600"></i> <!-- Keyboard Icon -->
+                Valeur pour B :
+            </label>
+            <input type="text" id="value_b" name="value_b" class="form-control block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-600" placeholder="Valeur pour B" required>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="inline-flex items-center py-3 px-6 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+            <i class="fas fa-calculator mr-3"></i> <!-- Calculator Icon -->
+            Calculer
+        </button>
+    </form>
+
+    <!-- Results Section -->
+    {% if results %}
+    <div class="mt-8 p-6 bg-white rounded-lg shadow-lg border border-gray-200">
+        <h3 class="text-2xl font-semibold text-gray-800 mb-5">Résultats</h3>
+        <ul class="space-y-4">
+            {% for prob, value in results.items %}
+            <li class="bg-gray-100 p-4 rounded-md">
+                <strong class="text-indigo-600">{{ prob }} :</strong> <span class="text-gray-700">{{ value }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

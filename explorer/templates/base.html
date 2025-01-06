@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Explorer</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="{% static 'css/output.css' %}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+        /* Custom Styles for Navbar */
+        body {
+  font-family: 'Poppins', sans-serif;
+}
+        .navbar, #footer {
+            background-color: #1a202c; /* Dark background for modern look */
+        }
+
+        .navbar a {
+            color: #e2e8f0; /* Lighter text color */
+        }
+
+        .navbar a:hover {
+            color: #63b3ed; /* Lighter blue on hover */
+            transition: color 0.3s ease-in-out;
+        }
+
+        .navbar-brand img {
+            max-width: 40px;
+        }
+
+        /* Add shadow to footer and content for better separation */
+        footer {
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+        }
+
+        .navbar .nav-item {
+            padding: 0.5rem 1rem;
+        }
+
+        .navbar .nav-item.active a {
+            color: #4c51bf; /* Indigo active state */
+        }
+
+        /* Navbar links spacing */
+        .nav-link {
+            padding: 10px 15px;
+            font-size: 1rem;
+        }
+
+        .nav-item {
+            display: inline-block;
+        }
+
+        .nav-item:last-child {
+            margin-right: 0;
+        }
+        .table {
+    @apply w-full border-collapse shadow-lg;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    border: 1px solid #e2e8f0; /* Light gray border */
+}
+
+.table th,
+.table td {
+    @apply px-6 py-4 text-left;
+}
+
+.table th {
+    @apply bg-indigo-600 text-white font-semibold text-lg border-b-2 border-gray-300;
+}
+
+.table td {
+    @apply border-b border-gray-200;
+}
+
+/* Alternating row colors (striped) */
+.table-striped tr:nth-child(even) {
+    @apply bg-gray-50;
+}
+
+/* Hover effect for rows */
+.table tr:hover {
+    @apply bg-indigo-100;
+}
+
+/* Table Responsiveness for small screens */
+@media (max-width: 640px) {
+    .table {
+        @apply table-auto;
+    }
+
+    .table th,
+    .table td {
+        @apply text-sm;
+    }
+}
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- Navbar -->
+<nav class="navbar bg-gray-200 shadow-lg w-full px-8 md:px-auto">
+    <div class="md:h-16 h-28 mx-auto md:px-4 container flex items-center justify-between flex-wrap md:flex-nowrap">
+        <!-- Logo -->
+        <div class="text-indigo-500 flex items-center">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/701px-Python-logo-notext.svg.png"
+                     alt="Logo" class="h-10 w-10">
+            </a>
+        </div>
+
+        <!-- Navbar Links -->
+        <div class="text-gray-500 flex items-center order-3 w-full md:w-auto md:order-2">
+            <ul class="flex font-semibold justify-between w-full">
+                <!-- Home Link -->
+                <li class="md:px-4 md:py-2 {% if request.path == '/' %}text-indigo-500 font-bold{% else %}hover:text-indigo-400{% endif %}">
+                    <a href="{% url 'home' %}" class="flex items-center">
+                        <i class="fas fa-home mr-2"></i> Accueil
+                    </a>
+                </li>
+                {% if is_file_uploaded %}
+                <!-- Data Display Link -->
+                <li class="md:px-4 md:py-2 {% if request.path == '/data_display/' %}text-indigo-500 font-bold{% else %}hover:text-indigo-400{% endif %}">
+                    <a href="{% url 'data_display' %}" class="flex items-center">
+                        <i class="fas fa-database mr-2"></i>Données
+                    </a>
+                </li>
+                <!-- Slicing & Indexing Link -->
+                <li class="md:px-4 md:py-2 {% if request.path == '/slicing_and_indexing/' %}text-indigo-500 font-bold{% else %}hover:text-indigo-400{% endif %}">
+                    <a href="{% url 'slicing_and_indexing' %}" class="flex items-center">
+                        <i class="fas fa-scissors mr-2"></i> Découpage
+                    </a>
+                </li>
+                <!-- Visualization Link -->
+                <li class="md:px-4 md:py-2 {% if request.path == '/visualization/' %}text-indigo-500 font-bold{% else %}hover:text-indigo-400{% endif %}">
+                    <a href="{% url 'visualization' %}" class="flex items-center">
+                        <i class="fas fa-chart-line mr-2"></i> Visualisation
+                    </a>
+                </li>
+                <!-- Conditional Probability Link -->
+                <li class="md:px-4 md:py-2 {% if request.path == '/conditional_probability/' %}text-indigo-500 font-bold{% else %}hover:text-indigo-400{% endif %}">
+                    <a href="{% url 'conditional_probability' %}" class="flex items-center">
+                        <i class="fas fa-brain mr-2"></i> Probabilité Conditionnelle
+                    </a>
+                </li>
+                <!-- Loi de la probabilité Link -->
+                <li class="md:px-4 md:py-2 {% if request.path == '/loi_probability/' %}text-indigo-500 font-bold{% else %}hover:text-indigo-400{% endif %}">
+                    <a href="{% url 'loi_probability' %}" class="flex items-center">
+                        <i class="fas fa-calculator mr-2"></i> Loi de Probabilité
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+<!-- Main Content -->
+<div class="container mx-auto mt-auto px-6">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- Footer -->
+<footer id="footer" class="bg-gray-100 py-6 mt-8">
+    <div class="container mx-auto text-center text-gray-500">
+        &copy; 2024 Application d'Exploration de Données. Tous droits réservés.
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"
+        integrity="sha384-oBqDVmMz4fnFO9gyb3RSfS3Fh6z7v/xP9B5H1R1dP8xO0IFHxtQYq9P9Xz2m0K/2"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"
+        integrity="sha384-cuM5w9Lz6q4M5qPz..." crossorigin="anonymous"></script>
+</body>
+</html>

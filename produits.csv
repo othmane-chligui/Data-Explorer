@@ -1,0 +1,11 @@
+ProduitID,NomProduit,Quantite,PrixUnitaire,DateVente
+001,Produit A,30,10.0,2023-01-01
+002,Produit B,15,8.0,2023-01-02
+003,Produit C,25,12.0,2023-01-03
+004,Produit D,10,7.5,2023-01-04
+005,Produit E,20,9.5,2023-01-05
+006,Produit F,50,11.0,2023-01-06
+007,Produit G,40,6.5,2023-01-07
+008,Produit H,30,10.0,2023-01-08
+009,Produit I,45,7.0,2023-01-09
+010,Produit J,60,13.0,2023-01-10

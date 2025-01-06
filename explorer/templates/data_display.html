@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto mt-12 px-6">
+
+    <!-- Main Title -->
+    <h2 class="text-4xl font-extrabold text-gray-900 mb-8">Données Téléchargées</h2>
+
+    <!-- Guide Section -->
+    <div class="bg-indigo-100 p-6 rounded-lg shadow-lg mb-8">
+        <h3 class="text-3xl font-semibold text-indigo-700 mb-4">
+            <i class="fas fa-info-circle mr-3 text-indigo-600"></i> Guide d'utilisation
+        </h3>
+        <p class="text-lg text-gray-700 mb-4">
+            Sur cette page, vous pouvez visualiser et manipuler les données que vous avez téléchargées. Voici les
+            fonctionnalités disponibles et comment les utiliser :
+        </p>
+        <ul class="list-inside pl-6 space-y-3">
+            <li class="flex items-center mb-3">
+                <i class="fas fa-table mr-3 text-indigo-600"></i>
+                <strong>Visualiser les données :</strong> Cette section affiche les données que vous avez téléchargées
+                sous forme de tableau.
+            </li>
+            <li class="flex items-center mb-3">
+                <i class="fas fa-cogs mr-3 text-indigo-600"></i>
+                <strong>Découper et indexer :</strong> Utilisez l'option <strong>Slicing & Indexing</strong> pour
+                découper les données selon vos besoins.
+            </li>
+            <li class="flex items-center mb-3">
+                <i class="fas fa-chart-line mr-3 text-indigo-600"></i>
+                <strong>Visualisation :</strong> Allez dans la section <strong>Visualisation</strong> pour générer des
+                graphiques basés sur vos données.
+            </li>
+            <li class="flex items-center mb-3">
+                <i class="fas fa-brain mr-3 text-indigo-600"></i>
+                <strong>Probabilité conditionnelle :</strong> Explorez des calculs de probabilités conditionnelles sur
+                vos données.
+            </li>
+            <li class="flex items-center mb-3">
+                <i class="fas fa-upload mr-3 text-indigo-600"></i>
+                <strong>Télécharger un autre fichier :</strong> Ajoutez de nouvelles données en cliquant sur
+                "Télécharger un autre fichier".
+            </li>
+        </ul>
+    </div>
+
+    <!-- Render Table Section -->
+    <div class="overflow-x-auto mt-6 bg-white shadow-lg rounded-lg border border-gray-200">
+        <div class="px-4 py-2">
+            {{ data|safe }}
+        </div>
+    </div>
+
+    <!-- Links to Functionalities -->
+    <div class="mt-8">
+        <h3 class="text-3xl font-semibold text-gray-900 mb-6">Choisir une fonctionnalité</h3>
+        <div class="flex space-x-6 mb-6">
+            <!-- Slicing & Indexing Link -->
+            <a href="{% url 'slicing_and_indexing' %}"
+               class="inline-flex items-center bg-indigo-600 text-white hover:bg-indigo-700 py-3 px-6 rounded-md shadow-md transition-transform transform hover:scale-105">
+                <i class="fas fa-scissors mr-3"></i>
+                Découper & Indexer
+            </a>
+
+            <!-- Visualization Link -->
+            <a href="{% url 'visualization' %}"
+               class="inline-flex items-center bg-indigo-600 text-white hover:bg-indigo-700 py-3 px-6 rounded-md shadow-md transition-transform transform hover:scale-105">
+                <i class="fas fa-chart-line mr-3"></i>
+                Visualisation
+            </a>
+
+            <!-- Conditional Probability Link -->
+            <a href="{% url 'conditional_probability' %}"
+               class="inline-flex items-center bg-indigo-600 text-white hover:bg-indigo-700 py-3 px-6 rounded-md shadow-md transition-transform transform hover:scale-105">
+                <i class="fas fa-brain mr-3"></i>
+                Probabilité conditionnelle
+            </a>
+        </div>
+    </div>
+
+    <!-- Upload Another File Button -->
+    <div class="mt-6">
+        <a href="{% url 'home' %}"
+           class="inline-flex items-center bg-gray-600 text-white hover:bg-gray-700 py-3 px-6 rounded-md shadow-md transition-transform transform hover:scale-105">
+            <i class="fas fa-upload mr-3"></i>
+            Télécharger un autre fichier
+        </a>
+    </div>
+
+</div>
+{% endblock %}

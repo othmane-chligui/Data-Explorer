@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto mt-10 px-4">
+    <h2 class="text-3xl font-bold text-gray-800 mb-6">Historique des téléchargements</h2>
+
+    <!-- Search input and Delete all button aligned horizontally -->
+    <div class="flex items-center mb-6 space-x-4">
+        <!-- Search input for filtering files -->
+        <input type="text" id="search" class="px-4 py-2 border border-gray-300 rounded-lg w-full sm:w-1/2 md:w-2/3"
+               placeholder="Rechercher des fichiers..." onkeyup="searchFiles()"> <!-- Larger search box -->
+
+        <!-- Delete all button with icon -->
+        <button onclick="deleteAllFiles()"
+                class="bg-red-600 text-white hover:bg-red-700 px-4 py-2 rounded-lg flex items-center">
+            <i class="fas fa-trash-alt mr-2"></i> <!-- Trash Icon -->
+            Supprimer tous les fichiers
+        </button>
+    </div>
+
+    <!-- Action Buttons for Select and Delete Selected -->
+    <div class="flex items-center mb-4 space-x-4">
+        <!-- Select Files Button -->
+        <button id="select-btn" onclick="toggleSelectMode()"
+                class="bg-blue-600 text-white hover:bg-blue-700 px-4 py-2 rounded-lg flex items-center">
+            Sélectionner des fichiers
+        </button>
+
+        <!-- Delete Selected Files Button (hidden initially) -->
+        <button id="delete-selected-btn" onclick="deleteSelectedFiles()"
+                class="bg-red-600 text-white hover:bg-red-700 px-4 py-2 rounded-lg flex items-center hidden">
+            <i class="fas fa-trash-alt mr-2"></i> Supprimer les fichiers sélectionnés
+        </button>
+
+        <!-- Cancel Button (hidden initially) -->
+        <button id="cancel-btn" onclick="cancelSelectMode()"
+                class="bg-gray-600 text-white hover:bg-gray-700 px-4 py-2 rounded-lg flex items-center hidden">
+            <i class="fas fa-times mr-2"></i> Annuler
+        </button>
+    </div>
+
+    <!-- Error message if no files are found -->
+    <p id="no-files-message" class="text-center text-sm text-red-500 hidden">Aucun fichier trouvé correspondant à votre recherche.</p>
+
+    <!-- Files displayed as cards -->
+    <div id="files-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for file in files %}
+        <div class="card bg-white border border-gray-200 rounded-xl shadow-lg p-6 transition-transform transform hover:scale-105 hover:shadow-2xl"
+             data-file-id="{{ file.id }}" data-file-name="{{ file.file_name }}" onclick="toggleFileSelection(this)">
+            <div class="flex flex-col space-y-4">
+                <!-- File Name and File Icon -->
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-file text-indigo-600"></i>
+                    <h3 class="text-lg font-semibold text-gray-800">{{ file.file_name }}</h3>
+                </div>
+
+                <!-- File Info: Uploaded Date, Size, Rows, Columns -->
+                <div class="space-y-2 text-sm text-gray-600">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-calendar-alt text-indigo-600"></i>
+                        <span>Téléchargé : {{ file.uploaded_at }}</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-hdd text-indigo-600"></i>
+                        <span>Taille : {{ file.file_data|length }} Ko</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-table text-indigo-600"></i>
+                        <span>Lignes : {{ file.num_rows }}</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-columns text-indigo-600"></i>
+                        <span>Colonnes : {{ file.num_columns }}</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex space-x-4 mt-4">
+                    <!-- View button with icon -->
+                    <a href="{% url 'view_file' file.id %}"
+                       class="bg-indigo-600 text-white hover:bg-indigo-700 px-4 py-2 rounded-lg text-sm transition-colors flex items-center">
+                        <i class="fas fa-eye mr-2 text-white"></i>
+                        Voir
+                    </a>
+                    <!-- Delete button with icon -->
+                    <a href="#" onclick="deleteFile({{ file.id }})"
+                       class="bg-red-600 text-white hover:bg-red-700 px-4 py-2 rounded-lg text-sm transition-colors flex items-center">
+                        <i class="fas fa-trash-alt mr-2 text-white"></i>
+                        Supprimer
+                    </a>
+                </div>
+            </div>
+            <!-- Checkmark for selected files -->
+            <div class="checkmark hidden absolute top-0 right-0 mt-2 mr-2">
+                <i class="fas fa-check-circle text-green-500 text-2xl"></i>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-sm text-gray-500 col-span-3">Aucun fichier téléchargé pour le moment.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // JavaScript for searching files
+    function searchFiles() {
+        const searchTerm = document.getElementById('search').value.toLowerCase();
+        const files = document.querySelectorAll('.card');
+        let fileFound = false;
+
+        files.forEach(function (file) {
+            const fileName = file.getAttribute('data-file-name').toLowerCase();
+            if (fileName.includes(searchTerm)) {
+                file.style.display = 'block';
+                fileFound = true;
+            } else {
+                file.style.display = 'none';
+            }
+        });
+
+        // Show/hide the 'no files found' message based on whether any file was found
+        const noFilesMessage = document.getElementById('no-files-message');
+        if (!fileFound) {
+            noFilesMessage.classList.remove('hidden');
+        } else {
+            noFilesMessage.classList.add('hidden');
+        }
+    }
+
+    // JavaScript for deleting a file
+    function deleteFile(fileId) {
+        if (confirm("Êtes-vous sûr de vouloir supprimer ce fichier ?")) {
+            window.location.href = `/delete_file/${fileId}/`;  // Create a corresponding URL to handle the delete logic
+        }
+    }
+
+    // JavaScript for deleting all files
+    function deleteAllFiles() {
+        if (confirm("Êtes-vous sûr de vouloir supprimer tous les fichiers ?")) {
+            fetch('/delete_all_files/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)[1]
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();  // Refresh the page to show changes
+                } else {
+                    alert("Une erreur s'est produite lors de la suppression de tous les fichiers : " + (data.error || 'Erreur inconnue'));
+                }
+            })
+            .catch(error => {
+                alert("Une erreur s'est produite lors de la requête : " + error);
+            });
+        }
+    }
+
+    // JavaScript for toggling select mode
+    function toggleSelectMode() {
+        const selectBtn = document.getElementById('select-btn');
+        const deleteSelectedBtn = document.getElementById('delete-selected-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+
+        if (selectBtn.innerText === "Sélectionner des fichiers") {
+            selectBtn.classList.add('hidden');  // Hide Select Files button
+            deleteSelectedBtn.classList.remove('hidden');
+            cancelBtn.classList.remove('hidden');  // Show Cancel button
+            enableFileSelection();
+        } else {
+            selectBtn.classList.remove('hidden');  // Show Select Files button
+            deleteSelectedBtn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');  // Hide Cancel button
+            disableFileSelection();
+        }
+    }
+
+    // JavaScript for canceling select mode
+    function cancelSelectMode() {
+        const selectBtn = document.getElementById('select-btn');
+        const deleteSelectedBtn = document.getElementById('delete-selected-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+
+        // Reset button states
+        selectBtn.classList.remove('hidden');  // Show Select Files button
+        deleteSelectedBtn.classList.add('hidden');
+        cancelBtn.classList.add('hidden');  // Hide Cancel button
+
+        // Hide checkmarks and remove selection data
+        const files = document.querySelectorAll('.card');
+        files.forEach(file => {
+            const checkmark = file.querySelector('.checkmark');
+            checkmark.classList.add('hidden');
+            file.removeAttribute('data-selected');
+        });
+
+        // Disable file selection
+        disableFileSelection();
+    }
+
+    // Enable file selection
+    function enableFileSelection() {
+        const files = document.querySelectorAll('.card');
+        files.forEach(file => {
+            file.classList.add('cursor-pointer');
+            file.setAttribute('onclick', 'toggleFileSelection(this)');
+        });
+    }
+
+    // Disable file selection
+    function disableFileSelection() {
+        const files = document.querySelectorAll('.card');
+        files.forEach(file => {
+            file.classList.remove('cursor-pointer');
+            file.removeAttribute('onclick');
+        });
+    }
+
+    // Toggle file selection
+    function toggleFileSelection(fileElement) {
+        const checkmark = fileElement.querySelector('.checkmark');
+        checkmark.classList.toggle('hidden');
+
+        // Add or remove the file from the selected files list
+        if (checkmark.classList.contains('hidden')) {
+            fileElement.removeAttribute('data-selected');
+        } else {
+            fileElement.setAttribute('data-selected', 'true');
+        }
+    }
+
+    // Delete selected files
+    function deleteSelectedFiles() {
+        const selectedFiles = document.querySelectorAll('.card[data-selected="true"]');
+        const fileIds = [];
+
+        selectedFiles.forEach(file => {
+            fileIds.push(file.getAttribute('data-file-id'));
+        });
+
+        if (fileIds.length > 0 && confirm("Êtes-vous sûr de vouloir supprimer les fichiers sélectionnés ?")) {
+            fetch('/delete_selected_files/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)[1]
+                },
+                body: JSON.stringify({ file_ids: fileIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();  // Refresh the page to show changes
+                } else {
+                    alert("Une erreur s'est produite lors de la suppression des fichiers sélectionnés : " + (data.error || 'Erreur inconnue'));
+                }
+            })
+            .catch(error => {
+                alert("Une erreur s'est produite lors de la requête : " + error);
+            });
+        }
+    }
+</script>
+{% endblock %}

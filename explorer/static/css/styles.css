@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+
+/* Table Styling */
+.table {
+    @apply w-full border-collapse shadow-lg;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    border: 1px solid #e2e8f0; /* Light gray border */
+}
+
+.table th,
+.table td {
+    @apply px-6 py-4 text-left;
+}
+
+.table th {
+    @apply bg-indigo-600 text-white font-semibold text-lg border-b-2 border-gray-300;
+}
+
+.table td {
+    @apply border-b border-gray-200;
+}
+
+/* Alternating row colors (striped) */
+.table-striped tr:nth-child(even) {
+    @apply bg-gray-50;
+}
+
+/* Hover effect for rows */
+.table tr:hover {
+    @apply bg-indigo-100;
+}
+
+/* Table Responsiveness for small screens */
+@media (max-width: 640px) {
+    .table {
+        @apply table-auto;
+    }
+
+    .table th,
+    .table td {
+        @apply text-sm;
+    }
+}

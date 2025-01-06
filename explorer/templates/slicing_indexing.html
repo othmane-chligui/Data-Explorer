@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-10 px-6">
+
+    <!-- Main Title -->
+    <h2 class="text-4xl font-extrabold text-gray-900 mb-8 text-center">Slicing & Indexing</h2>
+
+    <!-- Informative Guide Section (unchanged) -->
+    <div class="bg-indigo-100 p-6 rounded-lg shadow-xl mb-8">
+        <h3 class="text-3xl font-semibold text-indigo-700 mb-4">
+            <i class="fas fa-info-circle mr-3 text-indigo-600"></i> Guide pour la sélection des données
+        </h3>
+        <p class="text-lg text-gray-700 mb-4">
+            Utilisez cette page pour découper (slice) et indexer vos données téléchargées. Sélectionnez les lignes et
+            les colonnes que vous souhaitez analyser, puis choisissez les statistiques que vous souhaitez calculer.
+            Voici les étapes à suivre :
+        </p>
+        <ul class="list-inside pl-6 space-y-4">
+            <li class="flex items-center mb-3">
+                <i class="fas fa-arrow-down mr-3 text-indigo-600"></i>
+                <strong>Étape 1 :</strong> Sélectionnez la première ligne à inclure dans les résultats.
+            </li>
+            <li class="flex items-center mb-3">
+                <i class="fas fa-arrow-up mr-3 text-indigo-600"></i>
+                <strong>Étape 2 :</strong> Sélectionnez la dernière ligne à inclure dans les résultats.
+            </li>
+            <li class="flex items-center mb-3">
+                <i class="fas fa-th-list mr-3 text-indigo-600"></i>
+                <strong>Étape 3 :</strong> Choisissez les colonnes que vous souhaitez inclure dans l'analyse.
+            </li>
+            <li class="flex items-center mb-3">
+                <i class="fas fa-chart-bar mr-3 text-indigo-600"></i>
+                <strong>Étape 4 :</strong> Sélectionnez les statistiques à calculer (moyenne, médiane, variance, etc.).
+            </li>
+            <li class="flex items-center mb-3">
+                <i class="fas fa-cut mr-3 text-indigo-600"></i>
+                <strong>Étape 5 :</strong> Cliquez sur "Slice Data" pour voir les résultats.
+            </li>
+        </ul>
+    </div>
+
+    <!-- Flex container for two columns (table on left, form on right) -->
+    <div class="flex flex-col lg:flex-row gap-8">
+
+        <!-- Left Column: Table Display -->
+        <div class="lg:w-1/2">
+            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Aperçu des Données Téléchargées</h3>
+            <!-- Display preview data only if no sliced data exists -->
+            <div class="overflow-x-auto bg-white shadow-lg rounded-lg border border-gray-200">
+                {% if sliced_data %}
+                {{ sliced_data|safe }}
+                {% else %}
+                {{ data|safe }}
+                {% endif %}
+            </div>
+
+            <!-- Display Statistics under the table -->
+            {% if stats %}
+            <div class="mt-8">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4">Statistiques</h3>
+                <ul class="bg-white shadow-lg rounded-lg p-6">
+                    {% for stat, values in stats.items %}
+                    <li class="bg-gray-100 p-4 rounded-md mb-4">
+                        <strong class="text-indigo-600">
+                            <i class="fas fa-cogs mr-2"></i>{{ stat|title }}:
+                        </strong> <span class="text-gray-700">{{ values }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Form and Functionalities -->
+        <div class="lg:w-1/2 bg-white p-8 rounded-lg shadow-md">
+            <!-- Slicing & Indexing Form -->
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Row Selection -->
+                <div class="flex items-center">
+                    <label for="row_start" class="block text-lg font-medium text-gray-700 mr-3">
+                        <i class="fas fa-arrow-down mr-2"></i> Ligne de début :
+                    </label>
+                    <select id="row_start" name="row_start"
+                            class="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                            required>
+                        {% for i in row_numbers %}
+                        <option value="{{ i }}">{{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Row End Selection -->
+                <div class="flex items-center">
+                    <label for="row_end" class="block text-lg font-medium text-gray-700 mr-3">
+                        <i class="fas fa-arrow-up mr-2"></i> Ligne de fin :
+                    </label>
+                    <select id="row_end" name="row_end"
+                            class="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                            required>
+                        {% for i in row_numbers %}
+                        <option value="{{ i }}">{{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Column Selection -->
+                <fieldset class="mb-6">
+                    <legend class="block text-lg font-medium text-gray-700 mb-2">
+                        <i class="fas fa-th-list mr-2"></i> Sélectionner les Colonnes :
+                    </legend>
+                    {% for col in columns %}
+                    <div class="flex items-center mb-3">
+                        <input type="checkbox" id="{{ col }}" name="columns" value="{{ col }}"
+                               class="form-check-input mr-3">
+                        <label for="{{ col }}" class="text-gray-700">
+                            <i class="fas fa-columns mr-2 text-indigo-600"></i> {{ col }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </fieldset>
+
+                <!-- Statistics Selection -->
+                <fieldset class="mb-6">
+                    <legend class="block text-lg font-medium text-gray-700 mb-2">
+                        <i class="fas fa-chart-bar mr-2"></i> Sélectionner les Statistiques :
+                    </legend>
+                    <div class="flex items-center mb-3">
+                        <input type="checkbox" id="moyenne" name="stats" value="moyenne" class="form-check-input mr-3">
+                        <label for="moyenne" class="text-gray-700">
+                            <i class="fas fa-chart-pie mr-2 text-indigo-600"></i> Moyenne
+                        </label>
+                    </div>
+                    <div class="flex items-center mb-3">
+                        <input type="checkbox" id="mediane" name="stats" value="mediane" class="form-check-input mr-3">
+                        <label for="mediane" class="text-gray-700">
+                            <i class="fas fa-tasks mr-2 text-indigo-600"></i> Médiane
+                        </label>
+                    </div>
+                    <div class="flex items-center mb-3">
+                        <input type="checkbox" id="variance" name="stats" value="variance"
+                               class="form-check-input mr-3">
+                        <label for="variance" class="text-gray-700">
+                            <i class="fas fa-random mr-2 text-indigo-600"></i> Variance
+                        </label>
+                    </div>
+                    <div class="flex items-center mb-3">
+                        <input type="checkbox" id="std_dev" name="stats" value="std_dev" class="form-check-input mr-3">
+                        <label for="std_dev" class="text-gray-700">
+                            <i class="fas fa-signal mr-2 text-indigo-600"></i> Écart Type
+                        </label>
+                    </div>
+                    <div class="flex items-center mb-3">
+                        <input type="checkbox" id="range" name="stats" value="range" class="form-check-input mr-3">
+                        <label for="range" class="text-gray-700">
+                            <i class="fas fa-expand-arrows-alt mr-2 text-indigo-600"></i> Étendue (Max - Min)
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- Submit Button -->
+                <div class="flex justify-center">
+                    <button type="submit"
+                            class="inline-flex items-center py-3 px-6 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                        <i class="fas fa-cut mr-2"></i> Découper les Données
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
