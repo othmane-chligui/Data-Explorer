@@ -337,6 +337,10 @@ def view_file(request, file_id):
     except UploadedFile.DoesNotExist:
         return render(request, 'home.html', {'error': "File not found."})
 
+import matplotlib.pyplot as plt
+import io
+
+
 
 def loi_probability(request):
     """
@@ -344,12 +348,13 @@ def loi_probability(request):
     """
     result = None
     error = None
+    plot_url = None
 
     if request.method == 'POST':
         distribution = request.POST.get('distribution')  # Type of distribution
         params = {}  # Initialize an empty dictionary for parameters
 
-        # Get the parameters dynamically from the POST data
+        # Handle parameters for each distribution
         if distribution == 'uniform_discrete':
             params = {
                 'a': float(request.POST.get('a', 0)),
@@ -391,72 +396,114 @@ def loi_probability(request):
             }
 
         try:
-            # Validation of parameters
-            if distribution == 'uniform_discrete' and params['a'] >= params['b']:
-                raise ValueError("Pour une distribution discrète uniforme, « a » doit être inférieur à « b ».")
-            if distribution == 'uniform_continuous' and params['a'] >= params['b']:
-                raise ValueError("Pour une distribution continue uniforme, « a » doit être inférieur à « b ».")
-            if distribution == 'normal' and params['sigma'] <= 0:
-                raise ValueError("Pour une distribution normale, « sigma » doit être supérieur à 0.")
-            if distribution == 'binomial':
-                # Validation for binomial distribution
-                if not (0 <= params['p'] <= 1):
-                    raise ValueError("Pour une distribution binomiale, « p » doit être compris entre 0 et 1.")
-                if params['n'] <= 0 or params['k'] < 0 or params['k'] > params['n']:
-                    raise ValueError(
-                        "Pour une distribution binomiale, « n » doit être positif et « k » doit être compris entre 0 et « n ».")
-            if distribution == 'bernoulli':
-                # Validation for bernoulli distribution
-                if not (0 <= params['p'] <= 1):
-                    raise ValueError("Pour la distribution de Bernoulli, « p » doit être compris entre 0 et 1.")
-                if params['x'] not in [0, 1]:
-                    raise ValueError("Pour la distribution de Bernoulli, « x » doit être 0 ou 1.")
-
-            # Calculating based on the selected distribution
+            # Perform validation and calculate the probability
             if distribution == 'uniform_discrete':
-                a = params.get('a', 0)
-                b = params.get('b', 1)
-                x = params.get('x')
-                if x is not None and a <= x <= b:
-                    result = 1 / (b - a + 1)
-                else:
-                    result = 0
+                a, b, x = params['a'], params['b'], params['x']
+                if a > b:
+                    raise ValueError("« a » doit être inférieur à « b » pour une distribution uniforme discrète.")
+                result = 1 / (b - a + 1) if a <= x <= b else 0
+
+                # Generate plot
+                x_vals = np.arange(a, b + 1)
+                y_vals = [1 / (b - a + 1)] * len(x_vals)
+                plt.bar(x_vals, y_vals)
+                plt.title("Uniform Discrete Distribution")
+                plt.xlabel("x")
+                plt.ylabel("P(X=x)")
 
             elif distribution == 'binomial':
-                n = params.get('n', 1)
-                p = params.get('p', 0.5)
-                k = params.get('k', 0)
+                n, p, k = params['n'], params['p'], params['k']
+                if not (0 <= p <= 1):
+                    raise ValueError("La probabilité « p » doit être comprise entre 0 et 1.")
                 result = stats.binom.pmf(k, n, p)
 
+                # Generate plot
+                x_vals = np.arange(0, n + 1)
+                y_vals = stats.binom.pmf(x_vals, n, p)
+                plt.bar(x_vals, y_vals)
+                plt.title("Binomial Distribution")
+                plt.xlabel("k")
+                plt.ylabel("P(X=k)")
+
             elif distribution == 'bernoulli':
-                p = params.get('p', 0.5)
-                x = params.get('x', 0)
+                p, x = params['p'], params['x']
+                if not (0 <= p <= 1):
+                    raise ValueError("La probabilité « p » doit être comprise entre 0 et 1.")
+                if x not in [0, 1]:
+                    raise ValueError("La variable « x » pour une loi de Bernoulli doit être 0 ou 1.")
                 result = stats.bernoulli.pmf(x, p)
 
+                # Generate plot
+                x_vals = [0, 1]
+                y_vals = [stats.bernoulli.pmf(0, p), stats.bernoulli.pmf(1, p)]
+                plt.bar(x_vals, y_vals)
+                plt.title("Bernoulli Distribution")
+                plt.xlabel("x")
+                plt.ylabel("P(X=x)")
+
             elif distribution == 'poisson':
-                lam = params.get('lambda', 1)
-                k = params.get('k', 0)
+                lam, k = params['lambda'], params['k']
+                if lam <= 0:
+                    raise ValueError("Le paramètre « lambda » doit être supérieur à 0.")
                 result = stats.poisson.pmf(k, lam)
 
+                # Generate plot
+                x_vals = np.arange(0, 15)
+                y_vals = stats.poisson.pmf(x_vals, lam)
+                plt.bar(x_vals, y_vals)
+                plt.title("Poisson Distribution")
+                plt.xlabel("k")
+                plt.ylabel("P(X=k)")
+
             elif distribution == 'uniform_continuous':
-                a = params.get('a', 0)
-                b = params.get('b', 1)
-                x = params.get('x')
-                if x is not None and a <= x <= b:
-                    result = 1 / (b - a)
-                else:
-                    result = 0
+                a, b, x = params['a'], params['b'], params['x']
+                if a > b:
+                    raise ValueError("« a » doit être inférieur à « b » pour une distribution uniforme continue.")
+                result = 1 / (b - a) if a <= x <= b else 0
+
+                # Generate plot
+                x_vals = np.linspace(a, b, 1000)
+                y_vals = [1 / (b - a)] * len(x_vals)
+                plt.plot(x_vals, y_vals)
+                plt.title("Uniform Continuous Distribution")
+                plt.xlabel("x")
+                plt.ylabel("f(X=x)")
 
             elif distribution == 'normal':
-                mu = params.get('mu', 0)
-                sigma = params.get('sigma', 1)
-                x = params.get('x', 0)
+                mu, sigma, x = params['mu'], params['sigma'], params['x']
+                if sigma <= 0:
+                    raise ValueError("« σ » doit être supérieur à 0 pour une distribution normale.")
                 result = stats.norm.pdf(x, mu, sigma)
 
+                # Generate plot
+                x_vals = np.linspace(mu - 4 * sigma, mu + 4 * sigma, 1000)
+                y_vals = stats.norm.pdf(x_vals, mu, sigma)
+                plt.plot(x_vals, y_vals)
+                plt.title("Normal Distribution")
+                plt.xlabel("x")
+                plt.ylabel("f(X=x)")
+
             elif distribution == 'exponential':
-                lam = params.get('lambda', 1)
-                x = params.get('x', 0)
+                lam, x = params['lambda'], params['x']
+                if lam <= 0:
+                    raise ValueError("Le paramètre « lambda » doit être supérieur à 0.")
                 result = lam * np.exp(-lam * x) if x >= 0 else 0
+
+                # Generate plot
+                x_vals = np.linspace(0, 10, 1000)
+                y_vals = lam * np.exp(-lam * x_vals)
+                plt.plot(x_vals, y_vals)
+                plt.title("Exponential Distribution")
+                plt.xlabel("x")
+                plt.ylabel("f(X=x)")
+
+            # Convert plot to base64
+            buf = io.BytesIO()
+            plt.savefig(buf, format='png')
+            buf.seek(0)
+            plot_url = base64.b64encode(buf.getvalue()).decode('utf-8')
+            buf.close()
+            plt.close()
 
         except ValueError as ve:
             error = str(ve)
@@ -466,7 +513,7 @@ def loi_probability(request):
     return render(request, 'loi_probability.html', {
         'result': result,
         'error': error,
+        'plot_url': plot_url,
     })
-
 
 

@@ -14,6 +14,6 @@ urlpatterns = [
     path('delete_file/<int:file_id>/', views.delete_file, name='delete_file'),  # Delete single file
     path('delete_all_files/', views.delete_all_files, name='delete_all_files'),  # Delete all files
     path('delete_selected_files/', views.delete_selected_files, name='delete_selected_files'),
-    # Loi Probability
+    # Loi de Probability
     path('loi_probability/', views.loi_probability, name='loi_probability'),
 ]
